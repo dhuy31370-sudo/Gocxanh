@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý đánh giá sản phẩm</title>
+    <link rel="stylesheet" href="danhgia.css" />
+  </head>
+
+  <body>
+    <div>
+      <a href="index.html" class="btn-home"> Quay lại trang chủ </a>
+    </div>
+    <div class="container">
+      <h1>Quản lý đánh giá sản phẩm</h1>
+
+      <!-- FORM THÊM ĐÁNH GIÁ -->
+      <form id="reviewForm">
+        <div class="form-group">
+          <label for="userName">Tên người đánh giá</label>
+          <input type="text" id="userName" placeholder="Nhập tên của bạn" />
+        </div>
+
+        <div class="form-group">
+          <label for="productName">Tên sản phẩm</label>
+          <input type="text" id="productName" placeholder="Nhập tên sản phẩm" />
+        </div>
+
+        <div class="form-group">
+          <label for="rating">Số sao đánh giá</label>
+
+          <select id="rating">
+            <option value="">-- Chọn số sao --</option>
+            <option value="1">★</option>
+            <option value="2">★ ★</option>
+            <option value="3">★ ★ ★</option>
+            <option value="4">★ ★ ★ ★</option>
+            <option value="5">★ ★ ★ ★ ★</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="content">Nội dung đánh giá</label>
+
+          <textarea id="content" placeholder="Nhập nội dung đánh giá">
+          </textarea>
+        </div>
+
+        <button type="submit" class="btn-add">Thêm đánh giá</button>
+      </form>
+
+      <hr />
+
+      <!-- DANH SÁCH ĐÁNH GIÁ -->
+      <h2>Danh sách đánh giá</h2>
+
+      <div id="reviewList"></div>
+    </div>
+
+    <script>
+      // Lấy danh sách đánh giá từ localStorage
+      let reviews = JSON.parse(localStorage.getItem("reviews")) || [];
+
+      // Hiển thị đánh giá
+      function displayReviews() {
+        let reviewList = document.getElementById("reviewList");
+
+        reviewList.innerHTML = "";
+
+        // Nếu chưa có đánh giá
+        if (reviews.length === 0) {
+          reviewList.innerHTML = `
+                <p class="no-review">
+                    Chưa có đánh giá nào.
+                </p>
+            `;
+
+          return;
+        }
+
+        // Duyệt qua từng đánh giá
+        reviews.forEach(function (review, index) {
+          // Tạo số sao
+          let stars = "★".repeat(review.rating);
+
+          reviewList.innerHTML += `
+                <div class="review">
+
+                    <h3>
+                        ${review.userName}
+                    </h3>
+
+                    <p class="product">
+                        <strong>Sản phẩm:</strong>
+                        ${review.productName}
+                    </p>
+
+                    <div class="stars">
+                        ${stars}
+                    </div>
+
+                    <p>
+                        <strong>Nội dung:</strong>
+                        ${review.content}
+                    </p>
+
+                    <button
+                        class="btn-delete"
+                        onclick="deleteReview(${index})">
+                        Xóa
+                    </button>
+
+                </div>
+            `;
+        });
+      }
+
+      // Xử lý khi nhấn "Thêm đánh giá"
+      document
+        .getElementById("reviewForm")
+        .addEventListener("submit", function (event) {
+          // Không cho form tải lại trang
+          event.preventDefault();
+
+          // Lấy dữ liệu từ form
+          let userName = document.getElementById("userName").value.trim();
+
+          let productName = document.getElementById("productName").value.trim();
+
+          let rating = document.getElementById("rating").value;
+
+          let content = document.getElementById("content").value.trim();
+
+          if (
+            userName === "" ||
+            productName === "" ||
+            rating === "" ||
+            content === ""
+          ) {
+            alert("Vui lòng nhập đầy đủ thông tin!");
+
+            return;
+          }
+
+          let newReview = {
+            userName: userName,
+
+            productName: productName,
+
+            rating: Number(rating),
+
+            content: content,
+          };
+
+          reviews.push(newReview);
+
+          localStorage.setItem("reviews", JSON.stringify(reviews));
+
+          displayReviews();
+
+          document.getElementById("reviewForm").reset();
+        });
+
+      // Hàm xóa đánh giá
+      function deleteReview(index) {
+        // Xóa phần tử trong mảng
+        reviews.splice(index, 1);
+
+        // Cập nhật localStorage
+        localStorage.setItem("reviews", JSON.stringify(reviews));
+
+        // Cập nhật giao diện
+        displayReviews();
+      }
+
+      // Hiển thị đánh giá khi mở trang
+      displayReviews();
+    </script>
+  </body>
+</html>
